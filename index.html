@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>짱구네 집 대소동!</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+    :root {
+      --primary: #F25C54;
+      --secondary: #F4A261;
+      --accent: #E9C46A;
+      --bg: #2A9D8F;
+      --text: #264653;
+      --white: #FFFFFF;
+      --gray: #e0e0e0;
+      --dialog: rgba(255, 255, 255, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Jua', sans-serif;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #f0f0f0;
+      overflow-x: hidden;
+    }
+
+    .bg-image {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://i.pinimg.com/originals/83/38/21/8338215670780d3932b946c8d41fd6b8.jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.5;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 화면들 */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 카드 (입력창, 문제창) */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+      border: 3px solid var(--text);
+      text-align: center;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    h1 {
+      color: var(--primary);
+      text-shadow: 2px 2px 0 var(--text);
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      color: var(--text);
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    p.subtitle {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 30px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 3px solid var(--text);
+      border-radius: 12px;
+      font-size: 1.2rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--primary);
+      transform: scale(1.02);
+    }
+
+    button {
+      background-color: var(--secondary);
+      color: var(--white);
+      border: 3px solid var(--text);
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--text);
+      transition: all 0.1s;
+      width: 100%;
+      text-shadow: 1px 1px 0 var(--text);
+    }
+
+    button:active {
+      transform: translateY(5px);
+      box-shadow: 0 0 0 var(--text);
+    }
+
+    button:hover {
+      background-color: #f5b17a;
+    }
+
+    /* 게임 화면 특화 */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      background: var(--primary);
+      color: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 1.2rem;
+      border: 2px solid var(--text);
+      box-shadow: 0 3px 0 var(--text);
+    }
+
+    .dialogue-box {
+      background: var(--dialog);
+      border: 3px solid var(--text);
+      border-radius: 15px;
+      padding: 15px;
+      font-size: 1.3rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      position: relative;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+    }
+
+    .dialogue-box::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 30px;
+      border-width: 15px 15px 0;
+      border-style: solid;
+      border-color: var(--text) transparent transparent transparent;
+      display: block;
+      width: 0;
+    }
+
+    .dialogue-box::before {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 33px;
+      border-width: 11px 11px 0;
+      border-style: solid;
+      border-color: var(--dialog) transparent transparent transparent;
+      display: block;
+      width: 0;
+      z-index: 1;
+    }
+
+    .question-area {
+      background: var(--white);
+      border: 3px solid var(--text);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .ox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .ox-btn {
+      font-size: 3rem;
+      padding: 20px;
+      background-color: var(--accent);
+    }
+    
+    .ox-btn:hover {
+      background-color: #eed188;
+    }
+
+    .choice-btn {
+      font-size: 1.1rem;
+      text-align: left;
+      padding: 15px;
+      background-color: var(--accent);
+      white-space: normal;
+      word-break: keep-all;
+    }
+    
+    .choice-btn:hover {
+      background-color: #eed188;
+    }
+
+    .footer {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hint-btn {
+      background-color: var(--bg);
+      flex: 1;
+      display: none;
+    }
+
+    .hint-btn.visible {
+      display: block;
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .hint-box {
+      display: none;
+      background: #FFE8A1;
+      border: 2px dashed var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+    
+    #loadingOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      z-index: 1000;
+    }
+    
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid var(--primary);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="bg-image"></div>
+
+<div class="container">
+  
+  <!-- 로그인 화면 -->
+  <div id="loginScreen" class="screen active">
+    <div class="card">
+      <h1>짱구네 집 대소동!</h1>
+      <p class="subtitle">엄마 오기 전에 탈출하라!</p>
+      
+      <input type="text" id="studentId" placeholder="학번을 입력하세요 (예: 10101)">
+      <input type="text" id="studentName" placeholder="이름을 입력하세요">
+      
+      <button onclick="startGame()">게임 시작!</button>
+    </div>
+  </div>
+
+  <!-- 게임 화면 -->
+  <div id="gameScreen" class="screen">
+    <div class="header">
+      <div class="badge" id="scoreBadge">점수: 0</div>
+      <div class="badge" id="wrongBadge">틀린 횟수: 0/3</div>
+    </div>
+
+    <div class="dialogue-box" id="dialogueBox">
+      집 엉망으로 만들지 말랬지? 곧 도착하니까 알아서 해^^
+    </div>
+
+    <div class="question-area">
+      <div class="hint-box" id="hintBox"></div>
+      <div class="question-text" id="questionText">문제 내용이 여기에 표시됩니다.</div>
+      <div id="inputArea">
+        <!-- 동적 생성: 텍스트 입력, OX, 객관식 -->
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 짱구의 생각 (힌트)</button>
+    </div>
+  </div>
+
+  <!-- 엔딩 화면 -->
+  <div id="endingScreen" class="screen">
+    <div class="card">
+      <h1>미션 성공!</h1>
+      <h2>집이 말끔히 정리되었습니다.</h2>
+      <p class="subtitle">엄마: "오늘은 웬일로 괜찮네?"</p>
+      <p class="subtitle">짱구: "(휴~ 완벽범죄다!)"</p>
+      
+      <div class="dialogue-box" style="margin-top:20px; font-size:1.5rem;" id="finalScoreText">
+        최종 점수: 100점
+      </div>
+      
+      <p id="saveStatus" style="color:var(--text); font-size:1.2rem; margin-top:20px;">구글 시트에 기록 중...</p>
+    </div>
+  </div>
+
+</div>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <h2>기록 저장 중...</h2>
+</div>
+
+<script>
+  const questions = [
+    {
+      type: 'text',
+      question: '[단계 1] 거실: 장난감, 쿠션, 리모컨, 양말 등이 흩어져 있다.<br><br><b>[단답형]</b> 사회 구성원들에 의해 습득, 공유, 전달되는 삶의 양식이 개인이나 가족의 일상생활에서 나타나는 구체적인 모습을 무엇이라고 하나요?',
+      answer: ['생활 문화', '생활문화'],
+      hint: '힌트: 일상 생활에서 나타나는 문화! (OO 문화)',
+      correctMsg: '오~ 엄마가 보면 감동하겠는데? 거실 정리가 끝났다!',
+      wrongMsg: '에이~ 이 정도면 거의 깨끗한 거 아냐?'
+    },
+    {
+      type: 'ox',
+      question: '[단계 1] 거실: 흩어진 쿠션을 정리하다 발견한 쪽지<br><br><b>[OX형]</b> 한옥은 배산임수 지형에 지어지며, 남부 지방과 북부 지방의 기후 차이에 상관없이 모두 동일한 \'ㅁ\'자 형태를 띠고 있다.',
+      answer: 'X',
+      hint: '힌트: 기후에 따라 바람이 잘 통하게 하거나 열을 보존하게 지었어! 지역마다 모양이 달라.',
+      correctMsg: '아빠 양말도 원래 자리로! 휴 다행이다.',
+      wrongMsg: '아빠 양말은 왜 맨날 여기 있는 거야…'
+    },
+    {
+      type: 'choice',
+      question: '[단계 1] 주방: 냉장고 문이 열려 있고 음식들이 섞여 있다!<br><br><b>[객관식]</b> 한국의 전통 식생활 문화에 대한 설명으로 옳은 것은?',
+      options: [
+        '① 쌀국수를 주식으로 하며 육류 위주의 식단을 구성한다.',
+        '② 음식으로 건강을 유지한다는 \'약식동원\' 사상이 담겨 있다.',
+        '③ 오방색보다는 화려한 원색의 조화를 중시한다.',
+        '④ 발효 식품보다는 즉석에서 조리해 먹는 문화가 발달했다.'
+      ],
+      answer: 1, // index 1 (2번 옵션)
+      hint: '힌트: 약과 음식은 그 근원이 같다는 뜻의 사상이 담겨있어.',
+      correctMsg: '좋아! 냉장고 정리는 이 정도면 완벽해!',
+      wrongMsg: '어… 이거 엄마가 보면 진짜 위험한데?'
+    },
+    {
+      type: 'text',
+      question: '[단계 1] 주방: 식탁 위 간식 상자<br><br><b>[단답형]</b> 세계의 의생활 중, 중국의 전통 의상으로 기후와 환경의 영향을 받아 발달한 옷의 명칭은?',
+      answer: ['치파오', '창파오'],
+      hint: '힌트: ㅊㅍㅇ (또는 ㅊㅍㅇ)',
+      correctMsg: '간식 상자도 치웠다! 야호!',
+      wrongMsg: '이건 빨래가 아니라 사건 현장이잖아!'
+    },
+    {
+      type: 'text',
+      question: '[단계 1] 짱구 방: 장난감 상자 속 메모<br><br><b>[단답형]</b> 몽골의 유목민들이 이동하며 생활하기 편리하도록 만든 텐트 형태의 전통 가옥 이름은 무엇인가요?',
+      answer: ['게르'],
+      hint: '힌트: ㄱㄹ (두 글자)',
+      correctMsg: '장난감 상자 정리 완료! 어, 흰둥이 간식이 여깄네.',
+      wrongMsg: '흰둥아 어디 갔어! 간식 줄게!'
+    },
+    {
+      type: 'choice',
+      question: '[단계 2] 짱구 방: 흰둥이 발자국을 따라가보자<br><br><b>[객관식]</b> 미래 식생활의 대안으로 떠오르는 \'대체 식품\'의 종류가 아닌 것은?',
+      options: [
+        '① 배양육',
+        '② 식용 곤충',
+        '③ 대체육',
+        '④ 패스트푸드'
+      ],
+      answer: 3, // index 3 (4번 옵션)
+      hint: '힌트: 우리가 아주 빠르고 쉽게 사먹는 햄버거, 피자 같은 음식은?',
+      correctMsg: '흰둥이를 찾았다! 꼬리치며 반가워한다.',
+      wrongMsg: '흰둥이가 여긴 없네...'
+    },
+    {
+      type: 'ox',
+      question: '[단계 2] 짱구 방: 흰둥이 목걸이 번호 확인!<br><br><b>[OX형]</b> 푸드 테크(Food Tech)란 정보 통신 기술(ICT)과 인공지능이 결합하여 식품의 생산부터 소비까지 혁신을 일으키는 분야를 말한다.',
+      answer: 'O',
+      hint: '힌트: 식품(Food)과 기술(Technology)의 만남!',
+      correctMsg: '흰둥이 목걸이 번호는 0000이구나!',
+      wrongMsg: '으아~ 숫자가 잘 안 보여!'
+    },
+    {
+      type: 'text',
+      question: '[단계 2] 현관 앞: 엄마가 돌아오기 5분 전!<br><br><b>[단답형]</b> 가상 공간(메타버스)에서 아바타를 활용하여 디지털 의상을 디자인하고 착용해 봄으로써 자원 낭비를 줄이는 새로운 패션 산업은?',
+      answer: ['메타 패션', '메타패션'],
+      hint: '힌트: 메타버스와 패션의 만남! ㅁㅌ ㅍㅅ',
+      correctMsg: '현관 신발 정리 완료!',
+      wrongMsg: '신발이 왜 이렇게 많아...'
+    },
+    {
+      type: 'choice',
+      question: '[단계 2] 현관 앞 보관함: 달력과 메모의 비밀번호를 조합해라<br><br><b>[객관식]</b> 미래의 주생활 문화인 \'스마트 홈\'에 대한 설명으로 적절하지 않은 것은?',
+      options: [
+        '① 기기 간 정보를 주고받는 사물 인터넷(IoT) 기술이 활용된다.',
+        '② 에너지 사용 최적화 및 자동 기기 제어가 가능하다.',
+        '③ 시스템 마비로 인한 안전 위협이나 해킹 우려가 전혀 없다.',
+        '④ 유비쿼터스 환경을 통해 장소에 구애받지 않고 원격 제어가 가능하다.'
+      ],
+      answer: 2, // index 2 (3번 옵션)
+      hint: '힌트: 모든 전자기기나 통신 기술에는 해킹 위험이 존재해. 완벽하게 안전한 건 없어.',
+      correctMsg: '보관함이 열렸다! 엄마 확인용 사진 잠금 해제!',
+      wrongMsg: '틀린 번호라고? 큰일났다!'
+    },
+    {
+      type: 'text',
+      question: '[단계 2] 현관 문: 엄마의 발소리가 들린다!<br><br><b>[단답형]</b> 정보 통신 및 나노 기술이 접목되어 건강 관리나 생체 정보 수집 기능을 갖춘 미래형 의류를 무엇이라고 하나요?',
+      answer: ['지능형 의류', '스마트 의류', '지능형의류', '스마트의류'],
+      hint: '힌트: 똑똑한 옷! (ㅈㄴㅎ ㅇㄹ 또는 ㅅㅁㅌ ㅇㄹ)',
+      correctMsg: '휴, 완벽해! 문이 열리고 엄마가 들어온다.',
+      wrongMsg: '엄마 발소리가 점점 가까워져!'
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let wrongCount = 0;
+  let score = 0;
+  let studentData = {
+    studentId: '',
+    studentName: '',
+    score: 0
+  };
+
+  function startGame() {
+    const id = document.getElementById('studentId').value.trim();
+    const name = document.getElementById('studentName').value.trim();
+    
+    if (!id || !name) {
+      alert('학번과 이름을 모두 입력해주세요!');
+      return;
+    }
+    
+    studentData.studentId = id;
+    studentData.studentName = name;
+    
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('gameScreen').classList.add('active');
+    
+    updateDialogue('아, 맞다! 엄마 오기 전에 집을 다 치워야 해!');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = questions[currentQuestionIndex];
+    document.getElementById('questionText').innerHTML = q.question;
+    document.getElementById('hintBox').style.display = 'none';
+    document.getElementById('hintBtn').classList.remove('visible');
+    
+    const inputArea = document.getElementById('inputArea');
+    inputArea.innerHTML = '';
+    
+    if (q.type === 'text') {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'answerInput';
+      input.placeholder = '정답을 입력하세요';
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') submitAnswer();
+      });
+      
+      const btn = document.createElement('button');
+      btn.textContent = '제출하기';
+      btn.onclick = submitAnswer;
+      
+      inputArea.appendChild(input);
+      inputArea.appendChild(btn);
+      
+      // 데스크탑 환경에서 자동 포커스
+      setTimeout(() => input.focus(), 100);
+      
+    } else if (q.type === 'ox') {
+      const grid = document.createElement('div');
+      grid.className = 'ox-grid';
+      
+      const btnO = document.createElement('button');
+      btnO.className = 'ox-btn';
+      btnO.textContent = 'O';
+      btnO.onclick = () => submitOXChoice('O');
+      
+      const btnX = document.createElement('button');
+      btnX.className = 'ox-btn';
+      btnX.textContent = 'X';
+      btnX.onclick = () => submitOXChoice('X');
+      
+      grid.appendChild(btnO);
+      grid.appendChild(btnX);
+      inputArea.appendChild(grid);
+      
+    } else if (q.type === 'choice') {
+      const grid = document.createElement('div');
+      grid.className = 'options-grid';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = opt;
+        btn.onclick = () => submitOXChoice(idx);
+        grid.appendChild(btn);
+      });
+      
+      inputArea.appendChild(grid);
+    }
+  }
+
+  function submitAnswer() {
+    const q = questions[currentQuestionIndex];
+    let isCorrect = false;
+    
+    if (q.type === 'text') {
+      const val = document.getElementById('answerInput').value.trim().toLowerCase();
+      // 공백 제거한 버전도 확인하여 융통성 있게 정답 처리
+      const valNoSpace = val.replace(/\s+/g, '');
+      if (q.answer.includes(val) || q.answer.includes(valNoSpace)) {
+        isCorrect = true;
+      }
+    }
+    
+    processAnswer(isCorrect);
+  }
+
+  function submitOXChoice(answer) {
+    const q = questions[currentQuestionIndex];
+    let isCorrect = (q.answer === answer);
+    processAnswer(isCorrect);
+  }
+
+  function processAnswer(isCorrect) {
+    const q = questions[currentQuestionIndex];
+    
+    if (isCorrect) {
+      score += 10;
+      updateScore();
+      updateDialogue(q.correctMsg);
+      
+      currentQuestionIndex++;
+      if (currentQuestionIndex >= questions.length) {
+        setTimeout(endGame, 1000);
+      } else {
+        setTimeout(loadQuestion, 1000);
+      }
+    } else {
+      wrongCount++;
+      updateWrongBadge();
+      updateDialogue(q.wrongMsg);
+      
+      // 힌트 버튼 활성화
+      document.getElementById('hintBtn').classList.add('visible');
+      
+      if (wrongCount >= 3) {
+        updateDialogue('아차! 엄마한테 들켰다. 처음부터 다시 정리하자!');
+        wrongCount = 0;
+        currentQuestionIndex = 0;
+        updateWrongBadge();
+        setTimeout(loadQuestion, 2000);
+      }
+    }
+  }
+
+  function showHint() {
+    const q = questions[currentQuestionIndex];
+    const hintBox = document.getElementById('hintBox');
+    hintBox.innerHTML = q.hint;
+    hintBox.style.display = 'block';
+  }
+
+  function updateDialogue(text) {
+    document.getElementById('dialogueBox').innerHTML = text;
+  }
+
+  function updateScore() {
+    document.getElementById('scoreBadge').innerText = `점수: ${score}`;
+  }
+
+  function updateWrongBadge() {
+    document.getElementById('wrongBadge').innerText = `틀린 횟수: ${wrongCount}/3`;
+  }
+
+  function endGame() {
+    studentData.score = score;
+    document.getElementById('gameScreen').classList.remove('active');
+    document.getElementById('endingScreen').classList.add('active');
+    document.getElementById('finalScoreText').innerText = `최종 점수: ${score}점`;
+    
+    // 로딩 오버레이 표시
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    
+    // GAS google.script.run 호출 (로컬 테스트를 위해 try-catch로 감쌈)
+    try {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(function(response) {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            const statusEl = document.getElementById('saveStatus');
+            if(response.success) {
+              statusEl.innerText = "구글 시트에 성공적으로 기록되었습니다!";
+              statusEl.style.color = "blue";
+            } else {
+              statusEl.innerText = "기록 실패: " + response.message;
+              statusEl.style.color = "red";
+            }
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.getElementById('saveStatus').innerText = "서버 통신 에러가 발생했습니다.";
+            document.getElementById('saveStatus').style.color = "red";
+          })
+          .saveRecord(studentData);
+      } else {
+        // 로컬 브라우저 테스트 시 가짜 응답 처리
+        setTimeout(() => {
+          document.getElementById('loadingOverlay').style.display = 'none';
+          document.getElementById('saveStatus').innerText = "로컬 환경: 구글 시트 저장 모의(Mock) 성공!";
+          document.getElementById('saveStatus').style.color = "blue";
+        }, 1500);
+      }
+    } catch(e) {
+      document.getElementById('loadingOverlay').style.display = 'none';
+      document.getElementById('saveStatus').innerText = "저장 중 오류 발생: " + e.message;
+    }
+  }
+</script>
+</body>
+</html>
